@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+leads_data.db
+leads_data.db-*
+.DS_Store
+Thumbs.db

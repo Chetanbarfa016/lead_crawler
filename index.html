@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>LeadPulse AI — Autonomous Lead Generation & Deep Crawler</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      --bg-light: #f4f6fb;
+      --bg-dark: #090d16;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --surface-2-light: #f8fafc;
+      --surface-2-dark: #182234;
+      --border-light: #e2e8f0;
+      --border-dark: #263248;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --brand-light: #2563eb;
+      --brand-dark: #38bdf8;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #061326;
+      --success-light: #059669;
+      --success-dark: #34d399;
+      --warn-light: #d97706;
+      --warn-dark: #fbbf24;
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --accent-soft-light: #eff6ff;
+      --accent-soft-dark: #0f243e;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --success: var(--success-light);
+      --warn: var(--warn-light);
+      --danger: var(--danger-light);
+      --accent-soft: var(--accent-soft-light);
+      --scrollbar-track: #e2e8f0;
+      --scrollbar-thumb: #64748b;
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --success: var(--success-dark);
+        --warn: var(--warn-dark);
+        --danger: var(--danger-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --scrollbar-track: #111827;
+        --scrollbar-thumb: #64748b;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --scrollbar-track: light-dark(#e2e8f0, #111827);
+        --scrollbar-thumb: light-dark(#64748b, #64748b);
+      }
+
+      accent-color: var(--brand);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-block-size: 100dvh;
+    }
+
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .app-shell {
+      max-inline-size: 1520px;
+      margin-inline: auto;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1.25rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-badge {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--brand-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill[data-status="running"] .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent);
+    }
+    .status-pill[data-status="paused"] .status-dot { background: var(--warn); }
+    .status-pill[data-status="completed"] .status-dot { background: var(--brand); }
+    .status-pill[data-status="error"] .status-dot { background: var(--danger); }
+
+    /* Buttons & Inputs */
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.95rem;
+      min-block-size: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { border-color: var(--brand); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: var(--brand);
+    }
+    .btn-warn {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .btn-danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .btn-success {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Controls Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(120px, 1fr)) auto;
+      gap: 0.8rem;
+      align-items: end;
+    }
+
+    @media (max-width: 1120px) {
+      .controls-grid {
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      }
+    }
+
+    .field {
+      display: grid;
+      gap: 0.32rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input, .field select {
+      inline-size: 100%;
+      min-block-size: 38px;
+      padding: 0.45rem 0.7rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.9rem;
+    }
+
+    .control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .advanced-details {
+      margin-block-start: 0.75rem;
+      border-top: 1px solid var(--border);
+      padding-block-start: 0.65rem;
+    }
+
+    .advanced-details summary {
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .advanced-grid {
+      margin-block-start: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    /* KPI Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-wrap {
+      margin-block-start: 0.35rem;
+      block-size: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      block-size: 100%;
+      inline-size: 0%;
+      background: var(--brand);
+      transition: inline-size 0.3s ease;
+    }
+
+    /* Middle Split: Keywords + Activity Feed */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .keyword-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      max-block-size: 210px;
+      overflow-y: auto;
+      padding-block-end: 0.25rem;
+    }
+
+    .kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.45rem 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .kw-delete {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 20px;
+      block-size: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .kw-delete:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      color: var(--danger);
+    }
+
+    .kw-delete:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .kw-delete:disabled {
+      opacity: 0.4;
+      cursor: wait;
+    }
+
+    .kw-chip[data-origin="seed"] {
+      border-color: var(--brand);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .kw-chip[data-origin="discovered"] {
+      border-style: dashed;
+      border-color: var(--success);
+    }
+    .kw-chip[data-status="searching"] {
+      border-color: var(--warn);
+    }
+
+    .activity-feed {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.79rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      block-size: 210px;
+      overflow-y: auto;
+      display: grid;
+      align-content: start;
+      gap: 0.35rem;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+
+    .log-ts { color: var(--muted); }
+    .log-tag {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .log-row[data-level="success"] .log-tag { color: var(--success); border-color: var(--success); }
+    .log-row[data-level="ai"] .log-tag { color: var(--brand); border-color: var(--brand); }
+    .log-row[data-level="warn"] .log-tag { color: var(--warn); border-color: var(--warn); }
+    .log-row[data-level="error"] .log-tag { color: var(--danger); border-color: var(--danger); }
+
+    /* Leads Table */
+    .table-toolbar {
+      display: grid;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .table-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .table-filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) minmax(190px, 1.15fr) minmax(180px, 0.95fr) auto;
+      gap: 0.65rem;
+      align-items: end;
+    }
+
+    @media (max-width: 960px) {
+      .table-filters {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      }
+    }
+
+    .filter-field {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .filter-field label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .search-filter {
+      inline-size: 100%;
+      min-block-size: 38px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.88rem;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 72vh);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      container-type: inline-size;
+    }
+
+    table {
+      inline-size: 100%;
+      min-inline-size: 1260px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-2);
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    thead th {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    thead th:has(> button) {
+      padding: 0;
+    }
+
+    thead th > button {
+      inline-size: 100%;
+      min-block-size: 38px;
+      padding: 0.55rem 0.75rem;
+      background: transparent;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    thead th > button:hover { color: var(--text); }
+    thead th[aria-sort] > button { color: var(--brand); }
+
+    .sort-icon::after {
+      content: "↕";
+      opacity: 0.45;
+      font-size: 0.8em;
+    }
+    th[aria-sort="ascending"] .sort-icon::after {
+      content: "↑";
+      opacity: 1;
+    }
+    th[aria-sort="descending"] .sort-icon::after {
+      content: "↓";
+      opacity: 1;
+    }
+
+    tbody th[scope="row"] {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th[scope="row"] {
+      background: var(--surface-2);
+    }
+
+    .cell-truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .lead-link {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .lead-link:hover { text-decoration: underline; }
+
+    .pill-mini {
+      display: inline-block;
+      padding: 0.14rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      margin-inline-end: 0.25rem;
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .social-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.15rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .social-badge:hover { border-color: var(--brand); color: var(--brand); }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+    }
+
+    /* Dialog Modal */
+    dialog {
+      max-inline-size: min(760px, 94vw);
+      inline-size: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: grid;
+      gap: 0.9rem;
+      max-block-size: 75vh;
+      overflow-y: auto;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.3rem;
+      align-content: start;
+    }
+
+    .detail-box h4 {
+      margin: 0;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .detail-list {
+      margin: 0;
+      padding-inline-start: 1rem;
+      font-size: 0.85rem;
+      word-break: break-word;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      tbody tr {
+        view-transition-name: match-element;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
+
+    /* Two-state theme toggle icons */
+    .theme-opt-dark { display: none; }
+    .theme-opt-light { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-dark { display: inline-flex; align-items: center; gap: 0.35rem; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-dark { display: inline-flex; align-items: center; gap: 0.35rem; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="logo-badge" aria-hidden="true">LP</div>
+        <div>
+          <h1 class="brand-title">LeadPulse AI</h1>
+          <p class="brand-sub">Autonomous AI Keyword Expansion, Deep Multi-Page Crawler &amp; Lead Extractor</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="status-pill" class="status-pill" data-status="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Idle</span>
+        </div>
+        <button id="theme-toggle" type="button" class="btn" aria-label="Toggle color theme">
+          <span class="theme-opt-light">🌙 <span class="sr-only">Switch to dark mode</span>Dark</span>
+          <span class="theme-opt-dark">☀️ <span class="sr-only">Switch to light mode</span>Light</span>
+        </button>
+        <a href="/api/export/csv" class="btn btn-success" download>⬇ CSV</a>
+        <a href="/api/export/excel" class="btn btn-primary" download>⬇ Excel (.xlsx)</a>
+      </div>
+    </header>
+
+    <!-- Autopilot Controls -->
+    <section class="card" aria-label="Crawler controls">
+      <form id="crawl-form">
+        <div class="controls-grid">
+          <div class="field">
+            <label for="seed-keyword">Seed Keyword (One Word or Niche)</label>
+            <input id="seed-keyword" name="seed_keyword" type="text" placeholder="e.g. trading, dental clinic, saas..." required>
+          </div>
+          <div class="field">
+            <label for="target-limit">Target Websites</label>
+            <select id="target-limit" name="target_limit">
+              <option value="25">25 Websites</option>
+              <option value="50" selected>50 Websites</option>
+              <option value="100">100 Websites</option>
+              <option value="250">250 Websites</option>
+              <option value="500">500 Websites</option>
+              <option value="1000">1,000 Websites (1K)</option>
+              <option value="5000">5,000 Websites (5K)</option>
+              <option value="10000">10,000 Websites (10K)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ai-provider">AI Engine</label>
+            <select id="ai-provider" name="ai_provider">
+              <option value="auto" selected>Auto (Gemini / Ollama / Smart)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="ollama">Local Ollama</option>
+              <option value="heuristic">Offline Heuristic Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scraper-mode">Crawler Engine</label>
+            <select id="scraper-mode" name="scraper_mode">
+              <option value="hybrid" selected>Hybrid (HTTPX + Playwright)</option>
+              <option value="playwright">Full Playwright Browser</option>
+              <option value="httpx">Fast HTTPX Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="concurrency">Workers</label>
+            <select id="concurrency" name="concurrency">
+              <option value="2">2 Concurrent</option>
+              <option value="4" selected>4 Concurrent</option>
+              <option value="6">6 Concurrent</option>
+              <option value="8">8 Concurrent</option>
+            </select>
+          </div>
+          <div class="control-buttons">
+            <button id="btn-start" type="submit" class="btn btn-primary">▶ Start Autopilot</button>
+            <button id="btn-pause" type="button" class="btn btn-warn" disabled>⏸ Pause</button>
+            <button id="btn-stop" type="button" class="btn btn-danger" disabled>⏹ Stop</button>
+            <button id="btn-reset" type="button" class="btn">↺ Reset</button>
+          </div>
+        </div>
+
+        <details class="advanced-details">
+          <summary>API Keys &amp; Crawl Depth Settings (Optional — reads .env automatically)</summary>
+          <div class="advanced-grid">
+            <div class="field">
+              <label for="gemini-key">Gemini API Key (optional override)</label>
+              <input id="gemini-key" type="password" placeholder="AIza... (uses .env if blank)" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="serper-key">Serper API Key (optional; uses DuckDuckGo if blank)</label>
+              <input id="serper-key" type="password" placeholder="Serper key (optional)" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="max-subpages">Internal Pages / Site</label>
+              <select id="max-subpages">
+                <option value="3">Up to 3 subpages</option>
+                <option value="5" selected>Up to 5 subpages (/contact, /about...)</option>
+                <option value="8">Up to 8 subpages (Deep)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ollama-model">Local Ollama Model</label>
+              <input id="ollama-model" type="text" value="llama3.2" placeholder="llama3.2">
+            </div>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <!-- Live KPI Strip -->
+    <section class="stats-grid" aria-label="Live crawl statistics">
+      <div class="stat-card">
+        <span class="stat-label">Leads Collected</span>
+        <span id="stat-leads" class="stat-value">0 / 50</span>
+        <div class="progress-bar-wrap" aria-hidden="true">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Queued Domains</span>
+        <span id="stat-queued" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Keywords Discovered</span>
+        <span id="stat-keywords" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Emails Found</span>
+        <span id="stat-emails" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Phones / WhatsApp</span>
+        <span id="stat-phones" class="stat-value">0 / 0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Active Workers</span>
+        <span id="stat-workers" class="stat-value">0</span>
+      </div>
+    </section>
+
+    <!-- Keyword Pipeline + Live Activity Feed -->
+    <section class="split-grid">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Autonomous Keyword Pipeline</h2>
+          <span id="kw-count-badge" class="pill-mini">0 keywords</span>
+        </div>
+        <div id="keyword-cloud" class="keyword-cloud">
+          <span class="brand-sub">Enter a seed keyword and click Start Autopilot to auto-generate niches.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Live Activity Feed</h2>
+          <span id="ws-badge" class="pill-mini">Connecting...</span>
+        </div>
+        <div id="activity-feed" class="activity-feed" role="log" aria-live="polite">
+          <div class="log-row" data-level="system">
+            <span class="log-ts">--:--:--</span>
+            <span class="log-tag">ready</span>
+            <span>Dashboard ready. Waiting for seed keyword.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Leads Data Table -->
+    <section class="card">
+      <div class="table-toolbar">
+        <div class="table-header-row">
+          <h2 class="section-title">Extracted Leads (Live Stream)</h2>
+          <span id="filter-count-badge" class="pill-mini">0 leads shown</span>
+        </div>
+        <search class="table-filters" aria-label="Filter extracted leads">
+          <div class="filter-field">
+            <label for="lead-filter">General Search</label>
+            <input id="lead-filter" name="q" class="search-filter" type="search" placeholder="Company, email, phone, keyword..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="filter-field">
+            <label for="address-filter">Filter by Address</label>
+            <input id="address-filter" name="address" class="search-filter" type="search" placeholder="City, state, street, pincode..." autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="filter-field">
+            <label for="country-filter">Filter by Country</label>
+            <select id="country-filter" name="country" class="search-filter">
+              <option value="">All Countries</option>
+              <option value="__unknown__">Unknown / Not Detected</option>
+            </select>
+          </div>
+          <button id="btn-clear-filters" type="button" class="btn">Clear Filters</button>
+        </search>
+      </div>
+
+      <div id="sort-status" class="sr-only" role="status"></div>
+
+      <div tabindex="0" role="region" aria-labelledby="leads-table-caption" class="table-wrapper">
+        <table id="leads-table">
+          <caption id="leads-table-caption">Real-time extracted business leads with contact &amp; social details</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="number" style="inline-size: 64px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>#</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 210px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Website / Business</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 155px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Source Keyword</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 205px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Emails</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 165px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Phone Numbers</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 155px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>WhatsApp</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" style="inline-size: 160px;">Social Profiles</th>
+              <th scope="col" data-type="string" style="inline-size: 175px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Location / Address</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="string" style="inline-size: 135px;">
+                <button type="button" commandfor="leads-table" command="--sort" aria-description="Sortable">
+                  <span>Country</span><span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" style="inline-size: 92px;">Details</th>
+            </tr>
+          </thead>
+          <tbody id="leads-tbody">
+            <tr id="empty-row">
+              <td colspan="10" class="empty-state">No leads extracted yet. Start an autopilot crawl above!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Lead Details Modal -->
+  <dialog id="lead-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="modal-header">
+      <div>
+        <h3 id="dialog-title" style="margin:0; font-size:1.05rem;">Lead Details</h3>
+        <a id="dialog-url" class="lead-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <button id="dialog-close" type="button" class="btn">✕ Close</button>
+    </div>
+    <div id="dialog-body" class="modal-body"></div>
+  </dialog>
+
+  <script>
+    const leadsMap = new Map();
+    let currentStatus = "idle";
+    let currentLimit = 50;
+    let ws = null;
+
+    const statusPill = document.getElementById("status-pill");
+    const statusText = document.getElementById("status-text");
+    const btnStart = document.getElementById("btn-start");
+    const btnPause = document.getElementById("btn-pause");
+    const btnStop = document.getElementById("btn-stop");
+    const btnReset = document.getElementById("btn-reset");
+    const tbody = document.getElementById("leads-tbody");
+    const table = document.getElementById("leads-table");
+    const sortStatus = document.getElementById("sort-status");
+    const filterInput = document.getElementById("lead-filter");
+    const addressFilterInput = document.getElementById("address-filter");
+    const countryFilterSelect = document.getElementById("country-filter");
+    const clearFiltersBtn = document.getElementById("btn-clear-filters");
+    const filterCountBadge = document.getElementById("filter-count-badge");
+    const keywordCloud = document.getElementById("keyword-cloud");
+    const dialog = document.getElementById("lead-dialog");
+
+    // ----------------------------------------------------------------
+    // Theme Toggle (2-state per modern-web-guidance)
+    // ----------------------------------------------------------------
+    const themeMeta = document.querySelector('meta[name="color-scheme"]');
+    const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      let stored = null;
+      try { stored = localStorage.getItem("color-scheme"); } catch {}
+      const currentRendered = stored || (mqDark.matches ? "dark" : "light");
+      const target = currentRendered === "dark" ? "light" : "dark";
+      const systemPref = mqDark.matches ? "dark" : "light";
+      try {
+        if (target === systemPref) {
+          localStorage.removeItem("color-scheme");
+          themeMeta.content = "light dark";
+        } else {
+          localStorage.setItem("color-scheme", target);
+          themeMeta.content = target;
+        }
+      } catch {
+        themeMeta.content = target === systemPref ? "light dark" : target;
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "color-scheme") {
+        themeMeta.content = e.newValue ?? "light dark";
+      }
+    });
+
+    // ----------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateControlsUI(status) {
+      currentStatus = status;
+      statusPill.dataset.status = status;
+      statusText.textContent = status;
+
+      const isRunning = status === "running";
+      const isPaused = status === "paused";
+      btnStart.disabled = isRunning || isPaused;
+      btnPause.disabled = !(isRunning || isPaused);
+      btnPause.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+      btnStop.disabled = !(isRunning || isPaused);
+    }
+
+    function updateStats(stats, targetLimit) {
+      if (targetLimit) currentLimit = targetLimit;
+      const leads = stats.leads_count || 0;
+      const pct = Math.min(100, Math.round((leads / Math.max(1, currentLimit)) * 100));
+      document.getElementById("stat-leads").textContent = `${leads} / ${currentLimit}`;
+      document.getElementById("progress-fill").style.inlineSize = `${pct}%`;
+      document.getElementById("stat-queued").textContent = stats.queued_urls ?? 0;
+      document.getElementById("stat-keywords").textContent = stats.keywords_total ?? 0;
+      document.getElementById("stat-emails").textContent = stats.emails_found ?? 0;
+      document.getElementById("stat-phones").textContent = `${stats.phones_found ?? 0} / ${stats.whatsapp_found ?? 0}`;
+      document.getElementById("stat-workers").textContent = stats.active_workers ?? 0;
+    }
+
+    function renderKeywords(keywords) {
+      document.getElementById("kw-count-badge").textContent = `${keywords.length} keywords`;
+      if (!keywords.length) {
+        keywordCloud.innerHTML = '<span class="brand-sub">Enter a seed keyword and click Start Autopilot to auto-generate niches.</span>';
+        return;
+      }
+      keywordCloud.innerHTML = keywords
+        .map((k) => {
+          const icon = k.status === "done" ? "✓" : k.status === "searching" ? "⟳" : "•";
+          return `<span class="kw-chip" data-kw-id="${k.id}" data-origin="${esc(k.origin)}" data-status="${esc(k.status)}"><span>${icon} ${esc(k.keyword)}</span><button type="button" class="kw-delete" data-delete-kw="${k.id}" aria-label="Delete keyword ${esc(k.keyword)}" title="Delete keyword">×</button></span>`;
+        })
+        .join("");
+    }
+
+    keywordCloud.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-delete-kw]");
+      if (!btn) return;
+      const kwId = Number(btn.dataset.deleteKw);
+      if (!kwId) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/keywords/${kwId}`, { method: "DELETE" });
+        if (!res.ok) {
+          btn.disabled = false;
+        }
+      } catch {
+        btn.disabled = false;
+      }
+    });
+
+    function appendActivity(entry, prepend = true) {
+      const feed = document.getElementById("activity-feed");
+      const row = document.createElement("div");
+      row.className = "log-row";
+      row.dataset.level = entry.level || "info";
+      row.innerHTML = `<span class="log-ts">${esc(entry.ts)}</span><span class="log-tag">${esc(entry.level)}</span><span>${esc(entry.message)}</span>`;
+      if (prepend) {
+        feed.prepend(row);
+      } else {
+        feed.appendChild(row);
+      }
+      while (feed.children.length > 150) {
+        feed.lastElementChild.remove();
+      }
+    }
+
+    function socialBadgesHTML(lead) {
+      const links = [];
+      if (lead.instagram?.length) links.push(["IG", lead.instagram[0].split(" ")[0]]);
+      if (lead.linkedin?.length) links.push(["IN", lead.linkedin[0]]);
+      if (lead.facebook?.length) links.push(["FB", lead.facebook[0]]);
+      if (lead.youtube?.length) links.push(["YT", lead.youtube[0]]);
+      if (lead.twitter_x?.length) links.push(["X", lead.twitter_x[0]]);
+      if (lead.telegram?.length) links.push(["TG", lead.telegram[0]]);
+      if (!links.length) return '<span style="color:var(--muted)">—</span>';
+      return `<div class="social-row">${links
+        .map(([label, href]) => `<a class="social-badge" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+        .join("")}</div>`;
+    }
+
+    function createLeadRow(lead) {
+      const tr = document.createElement("tr");
+      tr.dataset.leadId = lead.id;
+      const addr = lead.location_address || "";
+      const country = lead.country || "";
+      tr.dataset.addressText = addr.toLowerCase();
+      tr.dataset.countryValue = country.toLowerCase();
+      tr.dataset.searchText = [
+        lead.website_name,
+        lead.domain,
+        lead.source_keyword,
+        ...(lead.emails || []),
+        ...(lead.phones || []),
+        ...(lead.whatsapp_numbers || []),
+        addr,
+        country,
+        lead.business_summary,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const emailText = lead.emails?.length ? lead.emails.join(", ") : "—";
+      const phoneText = lead.phones?.length ? lead.phones.join(", ") : "—";
+      const waText = lead.whatsapp_numbers?.length
+        ? lead.whatsapp_numbers.join(", ")
+        : lead.whatsapp_links?.length
+        ? lead.whatsapp_links[0]
+        : "—";
+
+      tr.innerHTML = `
+        <td data-value="${lead.id}">${lead.id}</td>
+        <th scope="row" data-value="${esc(lead.website_name)}">
+          <a class="lead-link cell-truncate" href="${esc(lead.website_url)}" target="_blank" rel="noopener noreferrer" title="${esc(lead.website_name)} — ${esc(lead.website_url)}">${esc(lead.website_name)}</a>
+          <span class="cell-truncate" style="font-size:0.74rem;color:var(--muted);font-weight:400;">${esc(lead.domain)}</span>
+        </th>
+        <td data-value="${esc(lead.source_keyword)}"><span class="cell-truncate" title="${esc(lead.source_keyword)}">${esc(lead.source_keyword)}</span></td>
+        <td data-value="${esc(emailText)}"><span class="cell-truncate" title="${esc(emailText)}">${esc(emailText)}</span></td>
+        <td data-value="${esc(phoneText)}"><span class="cell-truncate" title="${esc(phoneText)}">${esc(phoneText)}</span></td>
+        <td data-value="${esc(waText)}">
+          ${
+            lead.whatsapp_links?.length
+              ? `<a class="lead-link cell-truncate" href="${esc(lead.whatsapp_links[0])}" target="_blank" rel="noopener noreferrer" title="${esc(waText)}">${esc(waText)}</a>`
+              : `<span class="cell-truncate" title="${esc(waText)}">${esc(waText)}</span>`
+          }
+        </td>
+        <td>${socialBadgesHTML(lead)}</td>
+        <td data-value="${esc(addr)}"><span class="cell-truncate" title="${esc(addr || "—")}">${esc(addr || "—")}</span></td>
+        <td data-value="${esc(country)}"><span class="cell-truncate" title="${esc(country || "—")}">${esc(country || "—")}</span></td>
+        <td><button type="button" class="btn" style="min-block-size:30px;padding:0.2rem 0.55rem;font-size:0.78rem;" data-inspect="${lead.id}">View</button></td>
+      `;
+      return tr;
+    }
+
+    function refreshCountryFilterOptions() {
+      const prev = countryFilterSelect.value;
+      const counts = new Map();
+      let unknownCount = 0;
+
+      for (const lead of leadsMap.values()) {
+        const c = (lead.country || "").trim();
+        if (c) {
+          counts.set(c, (counts.get(c) || 0) + 1);
+        } else {
+          unknownCount += 1;
+        }
+      }
+
+      const sortedCountries = [...counts.keys()].sort((a, b) => collator.compare(a, b));
+      const opts = [`<option value="">All Countries (${leadsMap.size})</option>`];
+      for (const c of sortedCountries) {
+        opts.push(`<option value="${esc(c.toLowerCase())}">${esc(c)} (${counts.get(c)})</option>`);
+      }
+      if (unknownCount > 0) {
+        opts.push(`<option value="__unknown__">Unknown / Not Detected (${unknownCount})</option>`);
+      }
+
+      countryFilterSelect.innerHTML = opts.join("");
+      if ([...countryFilterSelect.options].some((o) => o.value === prev)) {
+        countryFilterSelect.value = prev;
+      }
+    }
+
+    function upsertLeadRow(lead, prepend = true, deferFilterRefresh = false) {
+      leadsMap.set(lead.id, lead);
+      const emptyRow = document.getElementById("empty-row");
+      if (emptyRow) emptyRow.remove();
+      const existing = tbody.querySelector(`tr[data-lead-id="${lead.id}"]`);
+      const row = createLeadRow(lead);
+      applyFilterToRow(row);
+      if (existing) {
+        existing.replaceWith(row);
+      } else if (prepend) {
+        tbody.prepend(row);
+      } else {
+        tbody.appendChild(row);
+      }
+      if (!deferFilterRefresh) {
+        refreshCountryFilterOptions();
+        updateFilterCount();
+      }
+    }
+
+    function applyFilterToRow(row) {
+      const q = filterInput.value.trim().toLowerCase();
+      const addrQ = addressFilterInput.value.trim().toLowerCase();
+      const countryVal = countryFilterSelect.value;
+
+      const matchGeneral = !q || (row.dataset.searchText || "").includes(q);
+      const matchAddress = !addrQ || (row.dataset.addressText || "").includes(addrQ);
+      const rowCountry = row.dataset.countryValue || "";
+      const matchCountry =
+        !countryVal ||
+        (countryVal === "__unknown__" ? !rowCountry : rowCountry === countryVal);
+
+      row.hidden = !(matchGeneral && matchAddress && matchCountry);
+    }
+
+    function updateFilterCount() {
+      const total = leadsMap.size;
+      let visible = 0;
+      for (const row of tbody.rows) {
+        if (row.id !== "empty-row" && !row.hidden) visible += 1;
+      }
+      filterCountBadge.textContent =
+        visible === total ? `${total} leads` : `${visible} of ${total} leads`;
+    }
+
+    function applyAllFilters() {
+      for (const row of tbody.rows) {
+        if (row.id !== "empty-row") applyFilterToRow(row);
+      }
+      updateFilterCount();
+    }
+
+    filterInput.addEventListener("input", applyAllFilters);
+    addressFilterInput.addEventListener("input", applyAllFilters);
+    countryFilterSelect.addEventListener("change", applyAllFilters);
+    clearFiltersBtn.addEventListener("click", () => {
+      filterInput.value = "";
+      addressFilterInput.value = "";
+      countryFilterSelect.value = "";
+      applyAllFilters();
+    });
+
+    // ----------------------------------------------------------------
+    // Sortable Table (per modern-web-guidance sortable-table)
+    // ----------------------------------------------------------------
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+    function reorderRows(container, orderedRows) {
+      for (const row of orderedRows) {
+        if (typeof container.moveBefore === "function") {
+          container.moveBefore(row, null);
+        } else {
+          container.appendChild(row);
+        }
+      }
+    }
+
+    function sortBy(button) {
+      const th = button.closest("th");
+      const direction = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+      for (const header of table.tHead.rows[0].cells) header.removeAttribute("aria-sort");
+      th.setAttribute("aria-sort", direction);
+
+      const dataRows = [...tbody.rows].filter((r) => r.id !== "empty-row");
+      const colIdx = th.cellIndex;
+      const type = th.dataset.type || "string";
+      const factor = direction === "ascending" ? 1 : -1;
+      const val = (row) => row.cells[colIdx].dataset.value ?? row.cells[colIdx].textContent.trim();
+
+      dataRows.sort((a, b) =>
+        factor * (type === "number" ? Number(val(a)) - Number(val(b)) : collator.compare(val(a), val(b)))
+      );
+
+      if (dataRows.length <= 300 && typeof table.startViewTransition === "function") {
+        table.startViewTransition(() => reorderRows(tbody, dataRows));
+      } else {
+        reorderRows(tbody, dataRows);
+      }
+      sortStatus.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${dataRows.length} rows`;
+    }
+
+    table.addEventListener("command", (event) => {
+      if (event.command === "--sort") sortBy(event.source);
+    });
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        button.addEventListener("click", () => sortBy(button));
+      }
+    }
+
+    // ----------------------------------------------------------------
+    // Lead Inspector Dialog
+    // ----------------------------------------------------------------
+    function listHtml(items, isLink = false) {
+      if (!items || !items.length) return '<span style="color:var(--muted);font-size:0.84rem;">None found</span>';
+      return `<ul class="detail-list">${items
+        .map((x) => {
+          const href = x.split(" ")[0];
+          return isLink && href.startsWith("http")
+            ? `<li><a class="lead-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a></li>`
+            : `<li>${esc(x)}</li>`;
+        })
+        .join("")}</ul>`;
+    }
+
+    tbody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-inspect]");
+      if (!btn) return;
+      const lead = leadsMap.get(Number(btn.dataset.inspect));
+      if (!lead) return;
+
+      document.getElementById("dialog-title").textContent = lead.website_name;
+      const urlEl = document.getElementById("dialog-url");
+      urlEl.textContent = lead.website_url;
+      urlEl.href = lead.website_url;
+
+      document.getElementById("dialog-body").innerHTML = `
+        <div class="detail-box">
+          <h4>Business Summary</h4>
+          <p style="margin:0;font-size:0.9rem;">${esc(lead.business_summary || "No summary available.")}</p>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box"><h4>Source Keyword &amp; Depth</h4><div>${esc(lead.source_keyword)} • ${lead.pages_crawled} page(s) crawled</div></div>
+          <div class="detail-box"><h4>Location / Address &amp; Country</h4><div>${esc(lead.location_address || "Not detected")}${lead.country ? ` • <strong>${esc(lead.country)}</strong>` : ""}</div></div>
+          <div class="detail-box"><h4>Emails</h4>${listHtml(lead.emails)}</div>
+          <div class="detail-box"><h4>Phone Numbers</h4>${listHtml(lead.phones)}</div>
+          <div class="detail-box"><h4>WhatsApp Numbers</h4>${listHtml(lead.whatsapp_numbers)}</div>
+          <div class="detail-box"><h4>WhatsApp Links</h4>${listHtml(lead.whatsapp_links, true)}</div>
+          <div class="detail-box"><h4>Instagram</h4>${listHtml(lead.instagram, true)}</div>
+          <div class="detail-box"><h4>LinkedIn</h4>${listHtml(lead.linkedin, true)}</div>
+          <div class="detail-box"><h4>Facebook</h4>${listHtml(lead.facebook, true)}</div>
+          <div class="detail-box"><h4>YouTube / X / Telegram</h4>${listHtml([...(lead.youtube||[]), ...(lead.twitter_x||[]), ...(lead.telegram||[])], true)}</div>
+        </div>
+      `;
+      dialog.showModal();
+    });
+
+    document.getElementById("dialog-close").addEventListener("click", () => dialog.close());
+
+    // ----------------------------------------------------------------
+    // API Actions & WebSocket
+    // ----------------------------------------------------------------
+    document.getElementById("crawl-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const seed = document.getElementById("seed-keyword").value.trim();
+      if (!seed) return;
+
+      const payload = {
+        seed_keyword: seed,
+        target_limit: Number(document.getElementById("target-limit").value),
+        ai_provider: document.getElementById("ai-provider").value,
+        scraper_mode: document.getElementById("scraper-mode").value,
+        concurrency: Number(document.getElementById("concurrency").value),
+        max_subpages: Number(document.getElementById("max-subpages").value),
+        fresh_start: true,
+        gemini_api_key: document.getElementById("gemini-key").value.trim() || null,
+        serper_api_key: document.getElementById("serper-key").value.trim() || null,
+        ollama_model: document.getElementById("ollama-model").value.trim() || "llama3.2",
+      };
+
+      leadsMap.clear();
+      refreshCountryFilterOptions();
+      updateFilterCount();
+      tbody.innerHTML = '<tr id="empty-row"><td colspan="10" class="empty-state">Expanding keywords &amp; crawling websites...</td></tr>';
+      document.getElementById("activity-feed").innerHTML = "";
+
+      await fetch("/api/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    });
+
+    btnPause.addEventListener("click", async () => {
+      const endpoint = currentStatus === "paused" ? "/api/resume" : "/api/pause";
+      await fetch(endpoint, { method: "POST" });
+    });
+
+    btnStop.addEventListener("click", async () => {
+      await fetch("/api/stop", { method: "POST" });
+    });
+
+    btnReset.addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      leadsMap.clear();
+      refreshCountryFilterOptions();
+      updateFilterCount();
+      tbody.innerHTML = '<tr id="empty-row"><td colspan="10" class="empty-state">No leads extracted yet. Start an autopilot crawl above!</td></tr>';
+      document.getElementById("activity-feed").innerHTML = "";
+      appendActivity({ ts: "--:--:--", level: "system", message: "Workspace reset. Ready for new seed keyword." });
+    });
+
+    function hydrateSnapshot(data) {
+      if (data.seed_keyword) {
+        document.getElementById("seed-keyword").value = data.seed_keyword;
+      }
+      if (data.target_limit) {
+        const limitSelect = document.getElementById("target-limit");
+        if ([...limitSelect.options].some((o) => Number(o.value) === Number(data.target_limit))) {
+          limitSelect.value = String(data.target_limit);
+        }
+      }
+      updateControlsUI(data.status || "idle");
+      updateStats(data.stats || {}, data.target_limit || 50);
+      renderKeywords(data.keywords || []);
+
+      const feed = document.getElementById("activity-feed");
+      if (data.activity && data.activity.length) {
+        feed.innerHTML = "";
+        for (const entry of data.activity) {
+          appendActivity(entry, false);
+        }
+      }
+
+      if (data.leads && data.leads.length) {
+        tbody.innerHTML = "";
+        for (const lead of data.leads) {
+          upsertLeadRow(lead, false, true);
+        }
+      }
+      refreshCountryFilterOptions();
+      updateFilterCount();
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+      const wsBadge = document.getElementById("ws-badge");
+
+      ws.onopen = () => {
+        wsBadge.textContent = "Live Connected";
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "init") {
+          hydrateSnapshot(msg);
+        } else if (msg.type === "activity") {
+          appendActivity(msg.entry, true);
+        } else if (msg.type === "status") {
+          updateControlsUI(msg.status);
+          updateStats(msg.stats, msg.target_limit);
+          if (msg.keywords) renderKeywords(msg.keywords);
+        } else if (msg.type === "lead") {
+          upsertLeadRow(msg.lead, true);
+          updateStats(msg.stats);
+          if (msg.keywords) renderKeywords(msg.keywords);
+        }
+      };
+
+      ws.onclose = () => {
+        wsBadge.textContent = "Reconnecting...";
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>
